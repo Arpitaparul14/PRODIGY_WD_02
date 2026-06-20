@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Stopwatch</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <div class="container">
+    <h1>⏱ Stopwatch</h1>
+
+    <div class="display">
+      <span id="hours">00</span>:
+      <span id="minutes">00</span>:
+      <span id="seconds">00</span>.
+      <span id="ms">00</span>
+    </div>
+
+    <div class="buttons">
+      <button id="startBtn" onclick="start()">Start</button>
+      <button onclick="pause()">Pause</button>
+      <button onclick="reset()">Reset</button>
+      <button onclick="lap()">Lap</button>
+    </div>
+
+    <div class="laps">
+      <h2 id="lapTitle"></h2>
+      <ul id="lapList"></ul>
+    </div>
+  </div>
+
+  <script>
+    let timer, ms = 0, running = false, lapCount = 0;
+
+    function update() {
+      ms++;
+      let h = Math.floor(ms / 360000);
+      let m = Math.floor((ms % 360000) / 6000);
+      let s = Math.floor((ms % 6000) / 100);
+      let c = ms % 100;
+
+      document.getElementById('hours').textContent   = String(h).padStart(2,'0');
+      document.getElementById('minutes').textContent = String(m).padStart(2,'0');
+      document.getElementById('seconds').textContent = String(s).padStart(2,'0');
+      document.getElementById('ms').textContent      = String(c).padStart(2,'0');
+    }
+
+    function start() {
+      if (!running) {
+        timer = setInterval(update, 10);
+        running = true;
+        document.getElementById('startBtn').textContent = 'Running...';
+      }
+    }
+
+    function pause() {
+      clearInterval(timer);
+      running = false;
+      document.getElementById('startBtn').textContent = 'Resume';
+    }
+
+    function reset() {
+      clearInterval(timer);
+      running = false; ms = 0; lapCount = 0;
+      document.getElementById('hours').textContent   = '00';
+      document.getElementById('minutes').textContent = '00';
+      document.getElementById('seconds').textContent = '00';
+      document.getElementById('ms').textContent      = '00';
+      document.getElementById('lapList').innerHTML   = '';
+      document.getElementById('lapTitle').textContent = '';
+      document.getElementById('startBtn').textContent = 'Start';
+    }
+
+    function lap() {
+      if (!running) return;
+      lapCount++;
+      const h = document.getElementById('hours').textContent;
+      const m = document.getElementById('minutes').textContent;
+      const s = document.getElementById('seconds').textContent;
+      const c = document.getElementById('ms').textContent;
+      const li = document.createElement('li');
+      li.textContent = `Lap ${lapCount}  →  ${h}:${m}:${s}.${c}`;
+      document.getElementById('lapList').appendChild(li);
+      document.getElementById('lapTitle').textContent = 'Lap Times';
+    }
+  </script>
+
+</body>
+</html>
